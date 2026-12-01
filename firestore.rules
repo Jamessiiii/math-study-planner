@@ -1,0 +1,307 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // All user data is strictly scoped under /users/{uid}/...
+    //
+    // 1. Collection: /users/{uid}/meta/{docId} (e.g., "profile")
+    //    Fields:
+    //      - schemaVersion: int (required, >= 1)
+    //      - weeklyGoals: map (required, keys: ['chapters', 'minutes'])
+    //          - chapters: int (required, 1..20)
+    //          - minutes: int (required, 60..3600)
+    //      - timezone: string (required, 1..100 chars)
+    //      - updatedAt: timestamp | ISO-8601 string (required)
+    //
+    // 2. Collection: /users/{uid}/planning/{weekKey}
+    //    Document ID: "A", "B", or "override_YYYY-MM-DD"
+    //    Fields:
+    //      - weekKey: string (required, immutable, == weekKey docId)
+    //      - label: string (required, 1..120 chars)
+    //      - days: list (required, max 7 items)
+    //      - updatedAt: timestamp | ISO-8601 string (required)
+    //      - deletedAt: timestamp | ISO-8601 string | null (optional)
+    //
+    // 3. Collection: /users/{uid}/chapters/{chapterId}
+    //    Fields:
+    //      - id: string (required, immutable, == chapterId, 1..120 chars)
+    //      - status: string (required, in ['todo', 'inProgress', 'active', 'done', 'review'])
+    //      - mastery: int (required, 0..4)
+    //      - updatedAt: timestamp | ISO-8601 string (required)
+    //      - completedAt: timestamp | ISO-8601 string | null (optional)
+    //      - lastReviewedAt: timestamp | ISO-8601 string | null (optional)
+    //      - notes: string | null (optional, 0..5000 chars)
+    //
+    // 4. Collection: /users/{uid}/sessions/{sessionId}
+    //    Fields:
+    //      - id: string (required, immutable, == sessionId, 1..120 chars)
+    //      - domainId: string (required, in ['maths', 'proba', 'info'])
+    //      - kind: string (required, in ['course', 'sport', 'bike'])
+    //      - title: string (required, 1..200 chars)
+    //      - startAt: timestamp | ISO-8601 string (required)
+    //      - endAt: timestamp | ISO-8601 string (required)
+    //      - isWorked: bool (required)
+    //      - workedMinutes: int (required, 0..1440)
+    //      - chapterId: string | null (optional, 1..120 chars)
+    //      - notes: string | null (optional, 0..5000 chars)
+    //      - updatedAt: timestamp | ISO-8601 string (required)
+    //      - deletedAt: timestamp | ISO-8601 string | null (optional)
+    //
+    // 5. Collection: /users/{uid}/activities/{activityId}
+    //    Fields:
+    //      - id: string (required, immutable, == activityId, 1..120 chars)
+    //      - kind: string (required, 1..60 chars)
+    //      - domainId: string (required, in ['maths', 'proba', 'info'])
+    //      - minutes: int (required, 0..1440)
+    //      - occurredAt: timestamp | ISO-8601 string (required)
+    //      - updatedAt: timestamp | ISO-8601 string (required)
+    //      - deletedAt: timestamp | ISO-8601 string | null (optional)
+    //
+    // 6. Collection: /users/{uid}/templates/{templateId}
+    //    Fields:
+    //      - id: string (required, immutable, == templateId, 1..120 chars)
+    //      - name: string (required, 1..120 chars)
+    //      - slots: list (required, max 100 items)
+    //      - updatedAt: timestamp | ISO-8601 string (required)
+    //      - deletedAt: timestamp | ISO-8601 string | null (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidString(data[field], minLen, maxLen);
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() >= 20 &&
+        dateStr.size() <= 40 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$");
+    }
+
+    function isValidTimestampOrIso(val) {
+      return val is timestamp || isValidDateString(val);
+    }
+
+    function isValidOptionalTimestampOrIso(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidTimestampOrIso(data[field]);
+    }
+
+    function isValidDomainId(domainId) {
+      return domainId in ['maths', 'proba', 'info'];
+    }
+
+    function isValidWeekKey(weekKey) {
+      return isValidString(weekKey, 1, 32) &&
+        weekKey.matches("^(A|B|override_\\d{4}-\\d{2}-\\d{2})$");
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidWeeklyGoals(goals) {
+      return goals is map &&
+        goals.keys().hasAll(['chapters', 'minutes']) &&
+        goals.keys().hasOnly(['chapters', 'minutes']) &&
+        goals.chapters is int && goals.chapters >= 1 && goals.chapters <= 20 &&
+        goals.minutes is int && goals.minutes >= 60 && goals.minutes <= 3600;
+    }
+
+    function isValidMeta(data) {
+      return hasRequiredFields(data, ['schemaVersion', 'weeklyGoals', 'timezone', 'updatedAt']) &&
+        hasOnlyAllowedFields(data, ['schemaVersion', 'weeklyGoals', 'timezone', 'updatedAt']) &&
+        data.schemaVersion is int && data.schemaVersion >= 1 &&
+        isValidWeeklyGoals(data.weeklyGoals) &&
+        isValidString(data.timezone, 1, 100) &&
+        isValidTimestampOrIso(data.updatedAt);
+    }
+
+    function isValidPlanning(data, weekKey) {
+      return hasRequiredFields(data, ['weekKey', 'label', 'days', 'updatedAt']) &&
+        hasOnlyAllowedFields(data, ['weekKey', 'label', 'days', 'updatedAt', 'deletedAt']) &&
+        isValidWeekKey(weekKey) &&
+        data.weekKey is string &&
+        data.weekKey == weekKey &&
+        isValidString(data.label, 1, 120) &&
+        data.days is list && data.days.size() <= 7 &&
+        isValidTimestampOrIso(data.updatedAt) &&
+        isValidOptionalTimestampOrIso(data, 'deletedAt');
+    }
+
+    function isValidChapter(data, chapterId) {
+      return hasRequiredFields(data, ['id', 'status', 'mastery', 'updatedAt']) &&
+        hasOnlyAllowedFields(data, ['id', 'status', 'mastery', 'updatedAt', 'completedAt', 'lastReviewedAt', 'notes']) &&
+        isValidString(chapterId, 1, 120) &&
+        data.id is string && data.id == chapterId &&
+        data.status in ['todo', 'inProgress', 'active', 'done', 'review'] &&
+        data.mastery is int && data.mastery >= 0 && data.mastery <= 4 &&
+        isValidTimestampOrIso(data.updatedAt) &&
+        isValidOptionalTimestampOrIso(data, 'completedAt') &&
+        isValidOptionalTimestampOrIso(data, 'lastReviewedAt') &&
+        isValidOptionalString(data, 'notes', 0, 5000);
+    }
+
+    function isValidSession(data, sessionId) {
+      return hasRequiredFields(data, ['id', 'domainId', 'kind', 'title', 'startAt', 'endAt', 'isWorked', 'workedMinutes', 'updatedAt']) &&
+        hasOnlyAllowedFields(data, ['id', 'domainId', 'kind', 'title', 'startAt', 'endAt', 'isWorked', 'workedMinutes', 'chapterId', 'notes', 'updatedAt', 'deletedAt']) &&
+        isValidString(sessionId, 1, 120) &&
+        data.id is string && data.id == sessionId &&
+        isValidDomainId(data.domainId) &&
+        data.kind in ['course', 'sport', 'bike'] &&
+        isValidString(data.title, 1, 200) &&
+        isValidTimestampOrIso(data.startAt) &&
+        isValidTimestampOrIso(data.endAt) &&
+        data.isWorked is bool &&
+        data.workedMinutes is int && data.workedMinutes >= 0 && data.workedMinutes <= 1440 &&
+        isValidOptionalString(data, 'chapterId', 1, 120) &&
+        isValidOptionalString(data, 'notes', 0, 5000) &&
+        isValidTimestampOrIso(data.updatedAt) &&
+        isValidOptionalTimestampOrIso(data, 'deletedAt');
+    }
+
+    function isValidActivity(data, activityId) {
+      return hasRequiredFields(data, ['id', 'kind', 'domainId', 'minutes', 'occurredAt', 'updatedAt']) &&
+        hasOnlyAllowedFields(data, ['id', 'kind', 'domainId', 'minutes', 'occurredAt', 'updatedAt', 'deletedAt']) &&
+        isValidString(activityId, 1, 120) &&
+        data.id is string && data.id == activityId &&
+        isValidString(data.kind, 1, 60) &&
+        isValidDomainId(data.domainId) &&
+        data.minutes is int && data.minutes >= 0 && data.minutes <= 1440 &&
+        isValidTimestampOrIso(data.occurredAt) &&
+        isValidTimestampOrIso(data.updatedAt) &&
+        isValidOptionalTimestampOrIso(data, 'deletedAt');
+    }
+
+    function isValidTemplate(data, templateId) {
+      return hasRequiredFields(data, ['id', 'name', 'slots', 'updatedAt']) &&
+        hasOnlyAllowedFields(data, ['id', 'name', 'slots', 'updatedAt', 'deletedAt']) &&
+        isValidString(templateId, 1, 120) &&
+        data.id is string && data.id == templateId &&
+        isValidString(data.name, 1, 120) &&
+        data.slots is list && data.slots.size() <= 100 &&
+        isValidTimestampOrIso(data.updatedAt) &&
+        isValidOptionalTimestampOrIso(data, 'deletedAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      match /meta/{docId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+          isValidString(docId, 1, 64) &&
+          uidUnchanged() &&
+          isValidMeta(request.resource.data);
+        allow update: if isOwner(uid) &&
+          uidNotModified() &&
+          isValidMeta(request.resource.data);
+        allow delete: if false;
+      }
+
+      match /planning/{weekKey} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+          uidUnchanged() &&
+          isValidPlanning(request.resource.data, weekKey);
+        allow update: if isOwner(uid) &&
+          uidNotModified() &&
+          isValidPlanning(request.resource.data, weekKey);
+        allow delete: if isOwner(uid);
+      }
+
+      match /chapters/{chapterId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+          uidUnchanged() &&
+          isValidChapter(request.resource.data, chapterId);
+        allow update: if isOwner(uid) &&
+          uidNotModified() &&
+          isValidChapter(request.resource.data, chapterId);
+        allow delete: if false;
+      }
+
+      match /sessions/{sessionId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+          uidUnchanged() &&
+          isValidSession(request.resource.data, sessionId);
+        allow update: if isOwner(uid) &&
+          uidNotModified() &&
+          isValidSession(request.resource.data, sessionId);
+        allow delete: if isOwner(uid);
+      }
+
+      match /activities/{activityId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+          uidUnchanged() &&
+          isValidActivity(request.resource.data, activityId);
+        allow update: if isOwner(uid) &&
+          uidNotModified() &&
+          isValidActivity(request.resource.data, activityId);
+        allow delete: if isOwner(uid);
+      }
+
+      match /templates/{templateId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+          uidUnchanged() &&
+          isValidTemplate(request.resource.data, templateId);
+        allow update: if isOwner(uid) &&
+          uidNotModified() &&
+          isValidTemplate(request.resource.data, templateId);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Default deny all other reads and writes (including unknown subcollections)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

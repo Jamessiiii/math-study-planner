@@ -17,3 +17,6 @@ xcuserdata/
 build/
 screenlog.0
 ios/App/Pods/
+firebase-debug.log
+*-debug.log
+.firebase/
