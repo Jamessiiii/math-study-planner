@@ -1,0 +1,9 @@
+# Copy to .dev.vars (git-ignored). Never commit real values.
+MCP_SECRET_PATH=<32+ random characters>
+OWNER_UID=<Firebase uid of the planner owner>
+# Production: full service-account JSON on one line.
+# GCP_SERVICE_ACCOUNT={"type":"service_account",...}
+# Local tests only: sign in as the test user instead (rules apply).
+FIREBASE_API_KEY=<public web API key>
+DEV_AUTH_EMAIL=<test account email>
+DEV_AUTH_PASSWORD=<test account password>

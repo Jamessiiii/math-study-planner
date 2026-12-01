@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "math-planner-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": {
+    "FIREBASE_PROJECT_ID": "math-planner-lhwe"
+  }
+  // Secrets (wrangler secret put …, never in git): MCP_SECRET_PATH, OWNER_UID, GCP_SERVICE_ACCOUNT.
+  // Local dev: .dev.vars (git-ignored), see .dev.vars.example.
+}
