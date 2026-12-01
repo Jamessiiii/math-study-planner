@@ -40,6 +40,10 @@ La regularite affiche aussi une serie actuelle, une meilleure serie, les jours a
 
 Principe de simplicite : seul le bloc courant d'un domaine est visible. Par exemple, dans Maths Sup, les blocs L1 suivants restent masques tant que le Bloc 0 n'est pas termine.
 
+## Synchronisation cloud (optionnelle)
+
+La PWA peut se synchroniser avec Firebase (projet `math-planner-lhwe`, formule Spark gratuite) via le bouton « Se connecter » en haut à droite : compte Google ou e-mail/mot de passe. Sans connexion, rien ne change : les données restent dans le navigateur. Une sauvegarde locale est créée avant la première synchronisation. Modèle de données, règles de fusion et consignes pour les autres clients (MCP) : [docs/SYNC.md](docs/SYNC.md). Tests : `npm run test:sync`.
+
 ## Lancer
 
 Depuis ce dossier :

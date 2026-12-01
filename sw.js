@@ -1,10 +1,13 @@
-const CACHE_NAME = "math-study-planner-v44";
+const CACHE_NAME = "math-study-planner-v45";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=20260905-1",
+  "./styles.css?v=20261201-1",
   "./data.js?v=20260906-1",
-  "./app.js?v=20260905-1",
+  "./app.js?v=20261201-1",
+  "./sync.js?v=20261201-1",
+  "./sync-core.js",
+  "./firebase-config.js",
   "./manifest.json?v=20260625-2",
   "./icon.svg",
   "./icon-192.png",
@@ -28,6 +31,10 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  // Firebase, Google sign-in and the gstatic SDK are never intercepted or cached here.
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/__/")) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {

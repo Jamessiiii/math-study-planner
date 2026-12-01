@@ -196,6 +196,7 @@ function saveProgress() {
     })
   );
   createAutoBackup("Progression");
+  notifySyncChange();
 }
 
 function saveSettings() {
@@ -219,6 +220,28 @@ function saveSettings() {
     })
   );
   createAutoBackup("Planning");
+  notifySyncChange();
+}
+
+// Cloud sync hooks (sync.js). No-ops when sync is not loaded or the user is signed out.
+function notifySyncChange() {
+  try {
+    window.mathPlannerSync?.notifyLocalChange();
+  } catch {
+    // Sync must never block local saves.
+  }
+}
+
+// Called by sync.js after remote changes were written to localStorage.
+function reloadPersistedState() {
+  const settings = loadSettings();
+  state.planning = normalizePlanning(settings.planning);
+  state.customTemplates = normalizeCustomTemplates(settings.customTemplates);
+  state.weeklyGoals = normalizeWeeklyGoals(settings.weeklyGoals);
+  state.progress = loadProgress();
+  state.activity = loadActivity();
+  state.history = loadHistory();
+  render();
 }
 
 function backupSettingsSnapshot(source = state) {
@@ -4757,7 +4780,7 @@ function escapeHtml(value) {
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=20260625-2").catch(() => {});
+    navigator.serviceWorker.register("sw.js?v=20261201-1").catch(() => {});
   });
 }
 
