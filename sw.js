@@ -1,11 +1,11 @@
-const CACHE_NAME = "math-study-planner-v45";
+const CACHE_NAME = "math-study-planner-v46";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=20261201-1",
+  "./styles.css?v=20261202-1",
   "./data.js?v=20260906-1",
-  "./app.js?v=20261201-1",
-  "./sync.js?v=20261201-1",
+  "./app.js?v=20261202-1",
+  "./sync.js?v=20261202-1",
   "./sync-core.js",
   "./firebase-config.js",
   "./manifest.json?v=20260625-2",

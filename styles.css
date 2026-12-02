@@ -79,14 +79,14 @@ p {
 .eyebrow {
   color: var(--muted);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
 h1 {
   margin-top: 2px;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(30px, 8.2vw, 40px);
   line-height: 1;
   letter-spacing: 0;
@@ -160,7 +160,7 @@ h3 {
   background: var(--control);
   color: white;
   font-size: 24px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1;
   transition: background 0.18s ease, transform 0.1s ease;
 }
@@ -179,7 +179,7 @@ h3 {
   background: var(--control);
   color: white;
   font-size: 13px;
-  font-weight: 950;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -194,7 +194,7 @@ h3 {
   color: rgba(255, 255, 255, 0.72);
   font-size: 9px;
   font-style: normal;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1;
   text-transform: uppercase;
@@ -224,7 +224,7 @@ h3 {
   gap: 2px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.2;
   text-align: right;
 }
@@ -237,7 +237,7 @@ h3 {
 .week-date small {
   color: var(--muted);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .week-progress-summary {
@@ -270,7 +270,7 @@ h3 {
   flex: none;
   color: var(--muted);
   font-size: 9px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1.1;
   text-align: center;
@@ -285,7 +285,7 @@ h3 {
   gap: 6px;
   color: var(--ink);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.15;
   text-align: center;
   text-overflow: clip;
@@ -296,7 +296,7 @@ h3 {
   color: white;
   font-size: 21px;
   font-style: normal;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 0.95;
   text-shadow: 0 0 14px rgba(140, 180, 232, 0.4);
 }
@@ -315,7 +315,7 @@ h3 {
   background: rgba(140, 180, 232, 0.12);
   color: rgba(225, 236, 255, 0.92);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -350,7 +350,7 @@ h3 {
   gap: 4px;
   color: currentColor;
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
 }
@@ -384,7 +384,7 @@ h3 {
 .calendar-now-card span {
   color: rgba(255, 255, 255, 0.48);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.06em;
   line-height: 1.1;
   text-transform: uppercase;
@@ -394,7 +394,7 @@ h3 {
   overflow: hidden;
   color: color-mix(in srgb, currentColor 68%, white);
   font-size: 13px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.18;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -404,7 +404,7 @@ h3 {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.5);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -496,7 +496,7 @@ h3 {
   background: var(--control);
   color: white;
   font-size: 13px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .day-card-header div {
@@ -525,7 +525,7 @@ h3 {
     linear-gradient(180deg, color-mix(in srgb, currentColor 22%, rgba(255, 255, 255, 0.1)), color-mix(in srgb, currentColor 12%, rgba(0, 0, 0, 0.12)));
   color: color-mix(in srgb, currentColor 72%, white);
   font-size: 8px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
@@ -535,7 +535,7 @@ h3 {
 .day-card-header small {
   color: var(--muted);
   font-size: 10px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.05;
 }
 
@@ -557,7 +557,7 @@ h3 {
   padding-top: 1px;
   color: rgba(255, 255, 255, 0.54);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -594,7 +594,7 @@ h3 {
   transform: translateY(-50%);
   color: rgba(255, 255, 255, 0.38);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.25;
   text-align: center;
   -webkit-touch-callout: none;
@@ -644,7 +644,7 @@ h3 {
   background: rgba(255, 255, 255, 0.12);
   color: var(--ink);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .course-block.selected {
@@ -659,7 +659,7 @@ h3 {
   width: 48px;
   color: var(--ink);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.05;
 }
 
@@ -667,7 +667,7 @@ h3 {
   grid-column: 2;
   color: var(--ink-soft);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -695,7 +695,7 @@ h3 {
   color: var(--ink);
   font-size: 11px;
   font-style: normal;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .timeline-block {
@@ -856,13 +856,13 @@ h3 {
 
 .calendar-draft-block time {
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1;
 }
 
 .calendar-draft-block span {
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.1;
   text-transform: uppercase;
 }
@@ -976,7 +976,7 @@ h3 {
 .calendar-status-strip > span {
   color: rgba(255, 255, 255, 0.46);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -997,7 +997,7 @@ h3 {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.82);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.22;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -1016,7 +1016,7 @@ h3 {
   background: rgba(255, 255, 255, 0.055);
   color: rgba(255, 255, 255, 0.74);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 
@@ -1060,7 +1060,7 @@ h3 {
 .calendar-domain-field > span {
   color: rgba(255, 255, 255, 0.46);
   font-size: 9px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1077,7 +1077,7 @@ h3 {
   background: rgba(255, 255, 255, 0.055);
   color: rgba(255, 255, 255, 0.86);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .calendar-time-editor input {
@@ -1128,7 +1128,7 @@ h3 {
   gap: 7px;
   color: rgba(255, 255, 255, 0.92);
   font-size: 13px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .calendar-time-summary em {
@@ -1178,7 +1178,7 @@ h3 {
   background: rgba(255, 255, 255, 0.045);
   color: rgba(255, 255, 255, 0.68);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .calendar-domain-option.accent-maths {
@@ -1319,7 +1319,7 @@ h3 {
   border-radius: 8px;
   color: rgba(255, 255, 255, 0.48);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .slot-empty-note {
@@ -1330,7 +1330,7 @@ h3 {
   background: rgba(255, 255, 255, 0.025);
   color: rgba(255, 255, 255, 0.46);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -1338,7 +1338,7 @@ h3 {
   margin: 0;
   color: rgba(255, 255, 255, 0.48);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.35;
 }
 
@@ -1389,7 +1389,7 @@ h3 {
 .block-meter span {
   color: white;
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .block-meter div {
@@ -1430,13 +1430,13 @@ h3 {
 .detail-head span {
   color: rgba(255, 255, 255, 0.66);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .detail-head strong {
   color: currentColor;
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .detail-card h2 {
@@ -1477,7 +1477,7 @@ h3 {
   background: rgba(255, 255, 255, 0.04);
   color: var(--ink-soft);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
 }
 
@@ -1539,7 +1539,7 @@ h3 {
   background: rgba(255, 255, 255, 0.08);
   color: var(--ink);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   opacity: 0.66;
   transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease, transform 0.1s ease;
 }
@@ -1577,7 +1577,7 @@ h3 {
   background: rgba(255, 255, 255, 0.08);
   color: var(--ink);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -1651,7 +1651,7 @@ h3 {
   background: transparent;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 950;
+  font-weight: 700;
   transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
 }
 
@@ -1700,7 +1700,7 @@ h3 {
   grid-column: 1 / 4;
   color: currentColor;
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -1723,7 +1723,7 @@ h3 {
   color: var(--ink);
   font-size: 11px;
   font-style: normal;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .block-picker-trigger::after {
@@ -1781,7 +1781,7 @@ h3 {
   grid-column: 1 / 3;
   color: var(--muted);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -1843,7 +1843,7 @@ h3 {
 .stats-head span {
   color: rgba(255, 255, 255, 0.6);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -1890,7 +1890,7 @@ h3 {
 .axis-title {
   fill: rgba(255, 255, 255, 0.62);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .axis-title {
@@ -1927,7 +1927,7 @@ h3 {
   align-items: center;
   gap: 5px;
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .chart-legend i {
@@ -1965,7 +1965,7 @@ h3 {
   margin: 0;
   color: rgba(255, 255, 255, 0.62);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
   text-align: right;
 }
 
@@ -1975,7 +1975,7 @@ h3 {
   background: var(--control);
   color: white;
   font-size: 17px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .progress-bar {
@@ -2001,7 +2001,7 @@ h3 {
 
 .current-block span {
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -2045,7 +2045,7 @@ h3 {
 .block-group-head span {
   color: var(--muted);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -2063,7 +2063,7 @@ h3 {
   color: var(--ink);
   font-size: 11px;
   font-style: normal;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .block-subgroups {
@@ -2106,7 +2106,7 @@ h3 {
   justify-self: end;
   color: rgba(255, 255, 255, 0.46);
   font-size: 10px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.15;
   white-space: nowrap;
 }
@@ -2121,7 +2121,7 @@ h3 {
   overflow: hidden;
   color: var(--ink);
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2138,7 +2138,7 @@ h3 {
   color: var(--ink);
   font-size: 12px;
   font-style: normal;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .block-subgroup summary::after {
@@ -2146,7 +2146,7 @@ h3 {
   justify-self: center;
   color: rgba(255, 255, 255, 0.38);
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -2212,7 +2212,7 @@ h3 {
 .chapter-row span {
   flex: none;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .chapter-row .status-pill {
@@ -2244,7 +2244,7 @@ h3 {
   border: 1px solid rgba(255, 119, 112, 0.34);
   background: rgba(255, 119, 112, 0.12);
   color: var(--danger);
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .danger-zone {
@@ -2260,7 +2260,7 @@ h3 {
   padding: 12px 14px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   list-style: none;
   cursor: pointer;
 }
@@ -2300,7 +2300,7 @@ h3 {
   display: block;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -2324,7 +2324,7 @@ h3 {
   border-radius: 12px;
   background: rgba(140, 180, 232, 0.12);
   color: var(--ink);
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .backup-button {
@@ -2377,7 +2377,7 @@ h3 {
 .backup-empty {
   color: var(--muted);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .backup-restore {
@@ -2411,7 +2411,7 @@ h3 {
   margin-top: 3px;
   color: rgba(255, 255, 255, 0.42);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.15;
 }
 
@@ -2419,7 +2419,7 @@ h3 {
 .programming-section-head span {
   color: var(--muted);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -2452,7 +2452,7 @@ h3 {
   background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.58);
   font-size: 18px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -2488,7 +2488,7 @@ h3 {
   background: var(--control);
   color: white;
   font-size: 13px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .programming-head-badges .current-week-badge {
@@ -2530,7 +2530,7 @@ h3 {
   border: 0;
   border-radius: 12px;
   color: var(--ink);
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .week-editor-tab,
@@ -2547,14 +2547,14 @@ h3 {
 .occurrence-editor-tab span {
   color: inherit;
   font-size: 13px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .week-editor-tab small,
 .occurrence-editor-tab small {
   color: rgba(140, 180, 232, 0.86);
   font-size: 9px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -2670,7 +2670,7 @@ h3 {
   border-radius: 999px;
   color: currentColor;
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -2758,7 +2758,7 @@ h3 {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.42);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.15;
   text-align: right;
   text-overflow: ellipsis;
@@ -2775,7 +2775,7 @@ h3 {
 .day-subject-field > span {
   color: rgba(255, 255, 255, 0.45);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -2792,7 +2792,7 @@ h3 {
   color: var(--ink);
   font: inherit;
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .day-editor-row select {
@@ -2831,7 +2831,7 @@ h3 {
   margin: -2px 0 0;
   color: rgba(255, 255, 255, 0.36);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.25;
 }
 
@@ -2872,7 +2872,7 @@ h3 {
   background: color-mix(in srgb, var(--slot-accent, white) 18%, rgba(255, 255, 255, 0.04));
   color: color-mix(in srgb, var(--slot-accent, white) 80%, white);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1;
   text-transform: uppercase;
@@ -2890,7 +2890,7 @@ h3 {
   background: rgba(255, 119, 112, 0.11);
   color: var(--danger);
   font-size: 18px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .slot-delete-icon:disabled {
@@ -2912,7 +2912,7 @@ h3 {
 .slot-field span {
   color: var(--muted);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -2925,7 +2925,7 @@ h3 {
   background: rgba(255, 119, 112, 0.08);
   color: rgba(255, 210, 206, 0.94);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.25;
 }
 
@@ -2937,7 +2937,7 @@ h3 {
   background: rgba(140, 180, 232, 0.08);
   color: rgba(221, 233, 255, 0.86);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.25;
 }
 
@@ -2968,7 +2968,7 @@ h3 {
   border-radius: 12px;
   background: color-mix(in srgb, currentColor 8%, var(--paper-strong));
   color: var(--muted);
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .schedule-day-tab.accent-maths {
@@ -3001,7 +3001,7 @@ h3 {
 .schedule-subject-badge span {
   color: var(--muted);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -3016,7 +3016,7 @@ h3 {
   max-width: 34ch;
   color: var(--muted);
   font-size: 11px;
-  font-weight: 760;
+  font-weight: 600;
   line-height: 1.25;
 }
 
@@ -3032,7 +3032,7 @@ h3 {
   overflow: hidden;
   color: color-mix(in srgb, currentColor 52%, var(--muted));
   font-size: 9px;
-  font-weight: 900;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3176,7 +3176,7 @@ h3 {
   border-radius: 12px;
   background: rgba(140, 180, 232, 0.13);
   color: var(--ink);
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .template-save-current,
@@ -3193,7 +3193,7 @@ h3 {
 .template-select-field span {
   color: var(--muted);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -3206,7 +3206,7 @@ h3 {
   background: var(--control);
   color: var(--ink);
   font: inherit;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .templates-card {
@@ -3231,7 +3231,7 @@ h3 {
 .template-card-head span {
   color: var(--muted);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -3247,7 +3247,7 @@ h3 {
   margin-top: 5px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .template-list {
@@ -3292,7 +3292,7 @@ h3 {
   border: 1px solid var(--line-soft);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.045);
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .template-week-preview span {
@@ -3321,7 +3321,7 @@ h3 {
   border: 1px dashed var(--line);
   border-radius: 16px;
   color: var(--muted);
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .templates-empty strong {
@@ -3355,7 +3355,7 @@ h3 {
   min-height: 54px;
   background: transparent;
   color: var(--muted);
-  font-weight: 950;
+  font-weight: 700;
   border-radius: 15px;
   transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
 }
@@ -3694,7 +3694,7 @@ h3 {
 .db-summary-block span {
   color: rgba(255, 255, 255, 0.5);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -3702,14 +3702,14 @@ h3 {
 .db-summary-block strong {
   color: white;
   font-size: 16px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.1;
 }
 
 .db-summary-block small {
   color: rgba(255, 255, 255, 0.46);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .db-section {
@@ -3722,7 +3722,7 @@ h3 {
 .db-section-label {
   color: rgba(255, 255, 255, 0.5);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -3734,7 +3734,7 @@ h3 {
   border-radius: 7px;
   color: rgba(255, 255, 255, 0.48);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.35;
 }
 
@@ -3751,7 +3751,7 @@ h3 {
   padding: 0 2px;
   color: rgba(255, 255, 255, 0.58);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -3797,7 +3797,7 @@ h3 {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.44);
   font-size: 9px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.1;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -3808,7 +3808,7 @@ h3 {
   overflow: hidden;
   color: white;
   font-size: 13px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3818,7 +3818,7 @@ h3 {
   color: rgba(255, 255, 255, 0.46);
   font-size: 10px;
   font-style: normal;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -3846,7 +3846,7 @@ h3 {
 .db-effort-domain-name {
   overflow: hidden;
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3877,7 +3877,7 @@ h3 {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.42);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3886,7 +3886,7 @@ h3 {
 .db-effort-domain-row strong {
   color: rgba(255, 255, 255, 0.72);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   text-align: right;
   white-space: nowrap;
 }
@@ -3895,7 +3895,7 @@ h3 {
   margin: 0;
   color: rgba(255, 255, 255, 0.42);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .db-priority-list {
@@ -3920,7 +3920,7 @@ h3 {
   align-self: center;
   color: rgba(140, 180, 232, 0.9);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.15;
   text-transform: uppercase;
 }
@@ -3941,7 +3941,7 @@ h3 {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.86);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3963,7 +3963,7 @@ h3 {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.42);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3973,7 +3973,7 @@ h3 {
   margin: 0;
   color: rgba(255, 255, 255, 0.42);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .db-domain-rows {
@@ -3992,7 +3992,7 @@ h3 {
 .db-domain-name {
   grid-row: 1 / 3;
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -4018,7 +4018,7 @@ h3 {
   grid-row: 1;
   color: rgba(255, 255, 255, 0.72);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   text-align: right;
 }
 
@@ -4027,14 +4027,14 @@ h3 {
   grid-row: 2;
   color: rgba(255, 255, 255, 0.4);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .db-pace {
   margin: 0;
   color: rgba(255, 255, 255, 0.82);
   font-size: 13px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.4;
 }
 
@@ -4065,7 +4065,7 @@ h3 {
 .db-forecast-grid span {
   color: rgba(255, 255, 255, 0.46);
   font-size: 9px;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -4073,7 +4073,7 @@ h3 {
 .db-forecast-grid strong {
   color: white;
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.2;
 }
 
@@ -4081,7 +4081,7 @@ h3 {
   margin: 0;
   color: rgba(255, 255, 255, 0.54);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.4;
   font-style: italic;
 }
@@ -4106,7 +4106,7 @@ h3 {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.44);
   font-size: 9px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.1;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -4117,7 +4117,7 @@ h3 {
   overflow: hidden;
   color: white;
   font-size: 12px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4210,7 +4210,7 @@ h3 {
 .db-heatmap-detail-head span {
   color: var(--muted);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   letter-spacing: 0.05em;
   line-height: 1.15;
   text-transform: uppercase;
@@ -4219,7 +4219,7 @@ h3 {
 .db-heatmap-detail-head strong {
   color: var(--ink);
   font-size: 13px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.2;
   text-align: right;
 }
@@ -4240,7 +4240,7 @@ h3 {
   background: rgba(140, 180, 232, 0.12);
   color: var(--ink-soft);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -4280,7 +4280,7 @@ h3 {
 .db-heatmap-action span {
   color: currentColor;
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.1;
 }
 
@@ -4288,7 +4288,7 @@ h3 {
   overflow: hidden;
   color: color-mix(in srgb, currentColor 64%, white 36%);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4297,7 +4297,7 @@ h3 {
 .db-heatmap-action small {
   color: color-mix(in srgb, currentColor 58%, rgba(255, 255, 255, 0.38));
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -4305,7 +4305,7 @@ h3 {
   margin: 0;
   color: rgba(255, 255, 255, 0.46);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.35;
 }
 
@@ -4320,7 +4320,7 @@ h3 {
 .db-heatmap-legend span {
   color: rgba(255, 255, 255, 0.38);
   font-size: 9px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .db-heatmap-legend .db-heatmap-cell {
@@ -4349,7 +4349,7 @@ h3 {
   align-self: center;
   color: rgba(140, 180, 232, 0.9);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.15;
   text-transform: uppercase;
 }
@@ -4358,7 +4358,7 @@ h3 {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.82);
   font-size: 12px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4368,7 +4368,7 @@ h3 {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.4);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4378,7 +4378,7 @@ h3 {
   margin: 0;
   color: rgba(255, 255, 255, 0.42);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
 }
 
 .db-review-list {
@@ -4399,7 +4399,7 @@ h3 {
   background: rgba(255, 255, 255, 0.045);
   color: rgba(255, 255, 255, 0.48);
   font-size: 10px;
-  font-weight: 900;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -4434,7 +4434,7 @@ h3 {
   overflow: hidden;
   color: rgba(255, 255, 255, 0.86);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4444,7 +4444,7 @@ h3 {
   flex: none;
   color: rgba(255, 255, 255, 0.38);
   font-size: 10px;
-  font-weight: 850;
+  font-weight: 600;
   text-align: left;
   white-space: nowrap;
 }
@@ -4459,7 +4459,7 @@ h3 {
 .db-review-due {
   color: rgba(255, 255, 255, 0.7);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -4471,7 +4471,7 @@ h3 {
 .db-review-last {
   color: rgba(255, 255, 255, 0.34);
   font-size: 9px;
-  font-weight: 850;
+  font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -4485,7 +4485,7 @@ h3 {
   background: rgba(94, 201, 141, 0.1);
   color: rgba(178, 240, 202, 0.95);
   font-size: 10px;
-  font-weight: 950;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.1s ease;
 }
@@ -4498,7 +4498,7 @@ h3 {
   margin: 4px 0 0;
   color: rgba(255, 255, 255, 0.36);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
   text-align: right;
 }
 
@@ -4506,7 +4506,7 @@ h3 {
   margin: 2px 0 0;
   color: rgba(255, 255, 255, 0.5);
   font-size: 11px;
-  font-weight: 850;
+  font-weight: 600;
   font-style: italic;
   line-height: 1.4;
 }
@@ -4526,7 +4526,7 @@ h3 {
   background: rgba(255, 255, 255, 0.055);
   color: rgba(255, 255, 255, 0.7);
   font-size: 11px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
@@ -4652,7 +4652,7 @@ h3 {
   flex: none;
   color: rgba(255, 255, 255, 0.32);
   font-size: 14px;
-  font-weight: 950;
+  font-weight: 700;
 }
 
 .mastery-row[open] summary::after {
@@ -4662,7 +4662,7 @@ h3 {
 .mastery-row-label {
   color: rgba(255, 255, 255, 0.42) !important;
   font-size: 10px !important;
-  font-weight: 950;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;
@@ -4684,7 +4684,7 @@ h3 {
   background: rgba(255, 255, 255, 0.055);
   color: rgba(255, 255, 255, 0.46);
   font-size: 11px;
-  font-weight: 950;
+  font-weight: 700;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
 
@@ -4702,7 +4702,7 @@ h3 {
 .mastery-row-current {
   color: rgba(255, 255, 255, 0.48) !important;
   font-size: 9px !important;
-  font-weight: 850;
+  font-weight: 600;
   margin-left: auto;
   text-align: right;
   white-space: nowrap;
@@ -4718,7 +4718,7 @@ h3 {
   border: 1px solid color-mix(in srgb, var(--mastery-color) 50%, transparent);
   color: color-mix(in srgb, var(--mastery-color) 80%, white);
   font-size: 9px;
-  font-weight: 950;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -4854,4 +4854,669 @@ h3 {
 
 .sync-dialog [hidden] {
   display: none !important;
+}
+
+/* ===== Mobile simplification (2026-12): three tabs, Today, agenda week ===== */
+
+.bottom-nav {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 400px;
+}
+
+.nav-button strong {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.nav-icon-today {
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.nav-icon-today::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 2px;
+  height: 6px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+
+.nav-icon-today::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+h1 {
+  font-size: clamp(28px, 7.4vw, 36px);
+}
+
+.eyebrow {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Today */
+.today-content {
+  display: grid;
+  gap: 14px;
+}
+
+.today-hero,
+.today-card {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper-strong);
+}
+
+.today-hero {
+  --hero-accent: var(--proba);
+  border-left: 4px solid var(--hero-accent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--hero-accent) 14%, transparent), transparent 70%),
+    var(--paper-strong);
+}
+
+.today-hero.accent-maths { --hero-accent: var(--maths); }
+.today-hero.accent-proba { --hero-accent: var(--proba); }
+.today-hero.accent-info { --hero-accent: var(--info); }
+.today-hero.accent-sport { --hero-accent: var(--danger); }
+.today-hero.accent-bike { --hero-accent: #7dd3fc; }
+.today-hero-empty { --hero-accent: var(--line); }
+
+.today-hero-kicker {
+  color: var(--hero-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.today-hero strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.today-hero small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.today-hero .today-hero-when {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.today-hero .status-pill {
+  justify-self: start;
+  min-height: 26px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: default;
+}
+
+.today-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.today-action {
+  flex: 1 1 140px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--control);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.today-action-primary {
+  border-color: color-mix(in srgb, var(--hero-accent, var(--maths)) 60%, transparent);
+  background: color-mix(in srgb, var(--hero-accent, var(--maths)) 24%, var(--control));
+}
+
+.today-action-on {
+  border-color: rgba(94, 201, 141, 0.5);
+  color: #bef7d7;
+}
+
+.today-action:active,
+.today-row:active,
+.agenda-session:active {
+  transform: scale(0.985);
+}
+
+.today-done-note {
+  align-self: center;
+  color: #bef7d7;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.today-link {
+  justify-self: start;
+  min-height: 40px;
+  margin-top: 4px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.today-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.today-card-head h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.today-card-head small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.today-list,
+.agenda-sessions {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-row,
+.agenda-session {
+  --row-accent: var(--line);
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--row-accent);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ink);
+  text-align: left;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.accent-maths { --row-accent: var(--maths); }
+.accent-proba { --row-accent: var(--proba); }
+.accent-info { --row-accent: var(--info); }
+.accent-sport { --row-accent: var(--danger); }
+.accent-bike { --row-accent: #7dd3fc; }
+
+.today-row time,
+.agenda-session time {
+  display: grid;
+  color: var(--ink);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.today-row time span,
+.agenda-session time span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.today-row-main,
+.agenda-session-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.today-row-main strong,
+.agenda-session-main strong {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-row-main small,
+.agenda-session-main small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-row em {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.today-row-live {
+  background: color-mix(in srgb, var(--row-accent) 14%, transparent);
+}
+
+.today-row-live em {
+  color: var(--row-accent);
+}
+
+.today-row-past,
+.agenda-past {
+  opacity: 0.62;
+}
+
+.today-empty,
+.agenda-empty {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.today-pending {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.today-pending span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.today-goal {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.today-goal span {
+  color: var(--ink-soft);
+}
+
+.today-goal b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.today-meter {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.today-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--maths);
+}
+
+.today-domains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.today-domains span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.today-domains i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--row-accent);
+}
+
+/* Week: compact header and agenda list */
+#calendarView .week-summary {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 12px;
+  box-shadow: none;
+}
+
+.week-switcher {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.week-switcher .week-label {
+  justify-content: center;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.week-range {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.week-tools {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+
+.segmented {
+  display: inline-grid;
+  grid-auto-flow: column;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.segmented button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--surface-elevated);
+  color: var(--ink);
+}
+
+.week-edit-button,
+.back-button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--control);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.back-button {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding-left: 0;
+  color: var(--ink-soft);
+}
+
+.calendar-now-next:empty {
+  display: none;
+}
+
+#calendarView.agenda-mode .week-calendar {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.agenda-day {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.agenda-today {
+  border-color: color-mix(in srgb, var(--maths) 45%, transparent);
+  background: var(--paper-strong);
+}
+
+.agenda-off {
+  opacity: 0.7;
+}
+
+.agenda-day-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agenda-day-head strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.agenda-day-head strong span {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.agenda-day-head .today-badge {
+  color: var(--maths);
+  font-style: normal;
+}
+
+.agenda-day-head small {
+  margin-left: auto;
+  color: var(--row-accent, var(--muted));
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.agenda-session .status-pill {
+  min-height: 24px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  cursor: inherit;
+}
+
+.agenda-session.selected {
+  background: color-mix(in srgb, var(--row-accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--row-accent) 50%, transparent);
+}
+
+.agenda-detail {
+  margin-top: 8px;
+}
+
+.agenda-detail .course-detail,
+.agenda-detail .detail-card {
+  margin: 0;
+}
+
+/* Progress: one compact row per chapter, details on tap */
+details.chapter-row {
+  gap: 0;
+  padding: 0;
+}
+
+details.chapter-row > summary {
+  min-height: 52px;
+  padding: 12px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+
+details.chapter-row > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.chapter-row > summary strong {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chapter-row .chapter-mastery {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chapter-row-body {
+  display: grid;
+  gap: 10px;
+  padding: 0 12px 12px;
+}
+
+details.chapter-row[open] {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.chapter-row .status-button {
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chapter-row .status-pill {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Settings (backups, reset) folded at the end of Progress */
+.settings-zone {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.settings-zone summary {
+  min-height: 48px;
+  padding: 14px 16px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.settings-zone summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-zone summary::after {
+  content: "›";
+  float: right;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.settings-zone[open] summary::after {
+  transform: rotate(90deg);
+}
+
+.settings-zone[open] {
+  padding: 0 10px 12px;
+}
+
+.settings-zone:not([open]) .danger-button {
+  display: none;
+}
+
+.settings-content {
+  display: grid;
+}
+
+.settings-zone .backup-card {
+  box-shadow: none;
+}
+
+.templates-content:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view,
+  .today-action,
+  .today-row,
+  .agenda-session {
+    animation: none;
+    transition: none;
+  }
+}
+
+.agenda-detail .calendar-selector-head {
+  display: none;
+}
+
+.today-pending {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+
+.today-pending span {
+  grid-column: 1 / -1;
+}
+
+.today-pending .today-action {
+  min-height: 42px;
+  font-size: 14px;
+}
+
+.agenda-detail .calendar-time-editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.agenda-detail .calendar-time-summary,
+.agenda-detail .calendar-domain-field,
+.agenda-detail .calendar-delete-session {
+  grid-column: 1 / -1;
+}
+
+.agenda-detail .calendar-domain-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
 }

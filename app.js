@@ -1,6 +1,8 @@
 const STORAGE_KEY = "math-study-planner-state-v3";
 const SETTINGS_KEY = `${STORAGE_KEY}:settings`;
 const BACKUP_KEY = `${STORAGE_KEY}:backups`;
+// Interface-only preferences (tab, agenda or grid). Never synced, never part of backups.
+const UI_KEY = `${STORAGE_KEY}:ui`;
 const WEEK_ANCHOR = "2026-06-15";
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MS_PER_WEEK = 7 * MS_PER_DAY;
@@ -38,7 +40,9 @@ const monthDayFormatter = new Intl.DateTimeFormat("fr-FR", { day: "numeric", mon
 const timeFormatter = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
 const state = {
-  view: "calendar",
+  view: "today",
+  calendarMode: loadUiPrefs().calendarMode === "grid" ? "grid" : "agenda",
+  openChapterId: null,
   selectedSessionId: loadSettings().selectedSessionId || null,
   selectedDomainId: loadSettings().selectedDomainId || "maths",
   selectedBlockByDomain: loadSettings().selectedBlockByDomain || {},
@@ -63,27 +67,44 @@ const state = {
 };
 
 const statusLabels = {
-  todo: "A faire",
+  todo: "À faire",
   active: "En cours",
   done: "Fait",
-  review: "A revoir",
+  review: "À revoir",
 };
 
 const MASTERY_LABELS = [
-  "Non evalue",
+  "Non évalué",
   "Lu",
   "Compris",
   "Exercices",
-  "Maitrise",
+  "Maîtrisé",
 ];
 const REVIEW_INTERVAL_DAYS = [2, 2, 4, 7, 14];
 
 const viewTitles = {
-  calendar: "Calendrier",
-  progress: "Progres",
-  programming: "Programmation",
-  templates: "Modeles",
+  today: "Aujourd'hui",
+  calendar: "Semaine",
+  progress: "Progrès",
+  programming: "Planning",
 };
+
+function loadUiPrefs() {
+  try {
+    const prefs = JSON.parse(localStorage.getItem(UI_KEY) || "{}");
+    return prefs && typeof prefs === "object" && !Array.isArray(prefs) ? prefs : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveUiPrefs(patch) {
+  try {
+    localStorage.setItem(UI_KEY, JSON.stringify({ ...loadUiPrefs(), ...patch }));
+  } catch {
+    // Interface preferences are optional.
+  }
+}
 
 function loadStoredState() {
   try {
@@ -1636,6 +1657,12 @@ function initControls() {
     });
   });
 
+  document.querySelector("[data-back-to-week]")?.addEventListener("click", () => {
+    state.view = "calendar";
+    render();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  });
+
   const calendarView = document.getElementById("calendarView");
   let touchStartX = null;
   let touchStartY = null;
@@ -1666,7 +1693,7 @@ function initControls() {
   }, { passive: true });
 
   document.getElementById("resetProgress").addEventListener("click", () => {
-    if (confirm("Remettre toute la progression a zero ?")) {
+    if (confirm("Remettre toute la progression à zéro ?")) {
       state.progress = {};
       state.activity = [];
       state.history = [];
@@ -1677,20 +1704,219 @@ function initControls() {
 }
 
 function render() {
-  const weekStatus = viewedWeekStatusMeta();
+  if (!viewTitles[state.view]) state.view = "today";
   document.getElementById("viewTitle").textContent = viewTitles[state.view];
-  document.getElementById("weekEyebrow").textContent = `${getWeek().label} ${weekStatus.label.toLowerCase()} · automatique`;
+  document.getElementById("weekEyebrow").textContent = headerEyebrow();
 
   document.querySelectorAll(".view").forEach((view) => view.classList.remove("active-view"));
   document.getElementById(`${state.view}View`).classList.add("active-view");
 
+  const navView = state.view === "programming" ? "calendar" : state.view;
   document.querySelectorAll(".nav-button").forEach((button) => {
-    button.classList.toggle("active", button.dataset.view === state.view);
+    const active = button.dataset.view === navView;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
   });
+  renderToday();
   renderCalendar();
   renderProgress();
   renderProgramming();
   renderTemplates();
+}
+
+function headerEyebrow() {
+  if (state.view === "today") {
+    const now = new Date();
+    const weekday = DAY_DEFS[(now.getDay() + 6) % 7].longLabel;
+    return `${weekday} ${rangeFormatter.format(now)} · ${planningWeekForStart(getPlanningWeekStart()).label}`;
+  }
+  const weekStatus = viewedWeekStatusMeta();
+  return `${getWeek().label} · ${weekStatus.label.toLowerCase()}`;
+}
+
+function openWeekSession(sessionId, domainId) {
+  state.view = "calendar";
+  state.weekOffset = 0;
+  state.selectedSessionId = sessionId;
+  if (domainId) state.selectedDomainId = domainId;
+  state.revealSelectedSession = true;
+  saveSettings();
+  render();
+}
+
+// Today tab: the current or next session, today's list and the week's goals.
+function todaySchedule() {
+  const savedOffset = state.weekOffset;
+  state.weekOffset = 0;
+  try {
+    return scheduleForWeek();
+  } finally {
+    state.weekOffset = savedOffset;
+  }
+}
+
+function renderToday() {
+  const container = document.getElementById("todayContent");
+  if (!container) return;
+  const now = new Date();
+  const days = todaySchedule();
+  const today = days.find((day) => isSameDay(day.date, now));
+  const { current, next } = calendarSessionTimeline(days, now);
+  const hero = current || next;
+  const todayEntries = (today?.sessions || []).map((session) => ({ day: today, session, ...sessionDateRange(today, session) }));
+  const pending = todayEntries.filter((entry) => entry.session.type !== "sport" && entry.session.topic && entry.endsAt <= now && !activityForSession(entry.session.id));
+
+  container.innerHTML = `
+    ${renderTodayHero(hero, hero === current ? "current" : "next")}
+    <section class="today-card">
+      <div class="today-card-head">
+        <h2>Programme du jour</h2>
+        <small>${today?.domain ? escapeHtml(today.domain.title) : "Jour libre"}</small>
+      </div>
+      ${todayEntries.length
+        ? `<ul class="today-list">${todayEntries.map((entry) => renderTodayRow(entry, now, hero)).join("")}</ul>`
+        : `<p class="today-empty">Aucune séance prévue aujourd'hui.</p>`}
+      ${pending.length ? `
+        <div class="today-pending">
+          <span>Séances terminées à valider</span>
+          ${pending.map((entry) => `<button class="today-action" type="button" data-today-validate="${escapeHtml(entry.session.id)}">Valider ${escapeHtml(entry.session.start)}-${escapeHtml(entry.session.end)}</button>`).join("")}
+        </div>` : ""}
+    </section>
+    ${renderTodayGoals()}
+  `;
+  attachTodayHandlers(container, hero);
+  container.querySelectorAll("[data-today-validate]").forEach((button) => {
+    const entry = pending.find((item) => item.session.id === button.dataset.todayValidate);
+    button.addEventListener("click", () => {
+      if (entry) toggleActivity(entry.session, entry.day);
+    });
+  });
+}
+
+function todayEntryMeta(entry) {
+  if (entry.session.type === "sport") return activityLabelForSlot(entry.session);
+  const domain = entry.session.domain || entry.day.domain;
+  const current = entry.session.current || entry.day.current;
+  const block = current && !current.complete ? current.block.title : "";
+  return [domain?.shortTitle, block].filter(Boolean).join(" · ");
+}
+
+function renderTodayHero(entry, kind) {
+  if (!entry) {
+    return `
+      <section class="today-hero today-hero-empty">
+        <span class="today-hero-kicker">Cette semaine</span>
+        <strong>Plus aucune séance prévue</strong>
+        <small>Ajoute un créneau depuis l'onglet Semaine.</small>
+      </section>
+    `;
+  }
+  const isSport = entry.session.type === "sport";
+  const accent = isSport
+    ? (activityTypeForSlot(entry.session) === "bike" ? "bike" : "sport")
+    : (entry.session.domain || entry.day.domain)?.accent || "neutral";
+  const when = kind === "current"
+    ? `Maintenant · jusqu'à ${entry.session.end}`
+    : `${isSameDay(entry.day.date, new Date()) ? "Aujourd'hui" : entry.day.longLabel} · ${entry.session.start}-${entry.session.end}`;
+  const topic = entry.session.topic;
+  const status = topic ? getStatus(topic.id) : null;
+  const actEntry = topic ? activityForSession(entry.session.id) : null;
+  const canValidate = topic ? canToggleActivityForSession(entry.day, entry.session, actEntry) : false;
+  const actions = topic
+    ? `
+      <div class="today-hero-actions" data-topic-id="${escapeHtml(topic.id)}">
+        ${status === "todo" || status === "review"
+          ? `<button class="today-action" type="button" data-today-status="active">Commencer le chapitre</button>`
+          : ""}
+        ${status !== "done"
+          ? `<button class="today-action today-action-primary" type="button" data-today-status="done">Chapitre terminé</button>`
+          : `<span class="today-done-note">Chapitre terminé ✓</span>`}
+        ${canValidate
+          ? `<button class="today-action${actEntry ? " today-action-on" : ""}" type="button" data-today-activity>${actEntry ? "Séance validée ✓" : "Valider la séance"}</button>`
+          : ""}
+      </div>`
+    : "";
+  return `
+    <section class="today-hero accent-${accent}">
+      <span class="today-hero-kicker">${kind === "current" ? "En cours" : "Prochaine séance"}</span>
+      <small class="today-hero-when">${escapeHtml(when)}</small>
+      <strong>${escapeHtml(calendarSessionTitle(entry))}</strong>
+      <small>${escapeHtml(todayEntryMeta(entry))}</small>
+      ${topic ? `<span class="status-pill status-pill-${status}">${escapeHtml(statusLabels[status])}</span>` : ""}
+      ${actions}
+      <button class="today-link" type="button" data-today-open="${escapeHtml(entry.session.id)}" data-today-domain="${escapeHtml(entry.session.domainId || entry.day.domain?.id || "")}">Voir dans la semaine ›</button>
+    </section>
+  `;
+}
+
+function renderTodayRow(entry, now, hero) {
+  const past = entry.endsAt <= now;
+  const live = entry.startsAt <= now && now < entry.endsAt;
+  const isSport = entry.session.type === "sport";
+  const accent = isSport
+    ? (activityTypeForSlot(entry.session) === "bike" ? "bike" : "sport")
+    : (entry.session.domain || entry.day.domain)?.accent || "neutral";
+  const validated = !isSport && activityForSession(entry.session.id);
+  const badge = live ? "En cours" : validated ? "Validée ✓" : past ? "Passée" : "";
+  return `
+    <li>
+      <button class="today-row accent-${accent}${past ? " today-row-past" : ""}${live ? " today-row-live" : ""}" type="button" data-today-open="${escapeHtml(entry.session.id)}" data-today-domain="${escapeHtml(entry.session.domainId || entry.day.domain?.id || "")}">
+        <time>${escapeHtml(entry.session.start)}<span>${escapeHtml(entry.session.end)}</span></time>
+        <span class="today-row-main">
+          <strong>${escapeHtml(calendarSessionTitle(entry))}</strong>
+          <small>${escapeHtml(todayEntryMeta(entry))}</small>
+        </span>
+        ${badge ? `<em>${escapeHtml(badge)}</em>` : ""}
+      </button>
+    </li>
+  `;
+}
+
+function renderTodayGoals() {
+  const goals = normalizeWeeklyGoals(state.weeklyGoals);
+  const chapters = completedThisWeek().length;
+  const minutes = weekActivityStats().minutes;
+  const snapshot = globalProgressSnapshot();
+  const meter = (value, goal) => Math.min(100, Math.round((value / Math.max(1, goal)) * 100));
+  return `
+    <section class="today-card">
+      <div class="today-card-head">
+        <h2>Cette semaine</h2>
+        <small>${snapshot.remaining} chapitre${snapshot.remaining > 1 ? "s" : ""} restant${snapshot.remaining > 1 ? "s" : ""}</small>
+      </div>
+      <div class="today-goal">
+        <span>Chapitres</span>
+        <b>${chapters} / ${goals.chapters}</b>
+        <div class="today-meter"><i style="width:${meter(chapters, goals.chapters)}%"></i></div>
+      </div>
+      <div class="today-goal">
+        <span>Temps de travail</span>
+        <b>${escapeHtml(formatMinutes(minutes))} / ${escapeHtml(formatMinutes(goals.minutes))}</b>
+        <div class="today-meter"><i style="width:${meter(minutes, goals.minutes)}%"></i></div>
+      </div>
+      <div class="today-domains">
+        ${snapshot.byDomain.map(({ domain, stats }) => `
+          <span class="accent-${domain.accent}"><i></i>${escapeHtml(domain.shortTitle || domain.title)} ${stats.pct}%</span>
+        `).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function attachTodayHandlers(root, hero) {
+  root.querySelectorAll("[data-today-open]").forEach((button) => {
+    button.addEventListener("click", () => openWeekSession(button.dataset.todayOpen, button.dataset.todayDomain));
+  });
+  const topicId = hero?.session.topic?.id;
+  root.querySelectorAll("[data-today-status]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (topicId) setStatus(topicId, button.dataset.todayStatus);
+    });
+  });
+  root.querySelector("[data-today-activity]")?.addEventListener("click", () => {
+    if (hero) toggleActivity(hero.session, hero.day);
+  });
 }
 
 function renderCalendar() {
@@ -1700,27 +1926,66 @@ function renderCalendar() {
   focusCurrentCalendarDay(days);
 
   const visibleSessionIds = new Set(days.flatMap((day) => day.sessions.map((session) => session.id)));
-  if (!visibleSessionIds.has(state.selectedSessionId)) {
-    state.selectedSessionId = days.flatMap((day) => day.sessions)[0]?.id || null;
+  if (state.selectedSessionId && !visibleSessionIds.has(state.selectedSessionId)) {
+    state.selectedSessionId = state.calendarMode === "grid" ? days.flatMap((day) => day.sessions)[0]?.id || null : null;
     saveSettings();
+  } else if (!state.selectedSessionId && state.calendarMode === "grid") {
+    state.selectedSessionId = days.flatMap((day) => day.sessions)[0]?.id || null;
   }
 
+  const detail = document.getElementById("courseDetail");
+  const calendarView = document.getElementById("calendarView");
+  if (detail && detail.parentElement !== calendarView) calendarView.append(detail);
+
+  const agenda = state.calendarMode !== "grid";
   document.getElementById("weekSummary").innerHTML = `
-    <button class="week-arrow" type="button" data-week-shift="-1" aria-label="Semaine precedente">‹</button>
-    ${renderWeekLabel()}
-    ${renderWeekProgressSummary()}
-    <span class="week-date">
-      <b>Aujourd'hui ${escapeHtml(todayLabel())}</b>
-      <small>${escapeHtml(getWeekRangeLabel())}</small>
-    </span>
-    <button class="week-arrow" type="button" data-week-shift="1" aria-label="Semaine suivante">›</button>
+    <div class="week-switcher">
+      <button class="week-arrow" type="button" data-week-shift="-1" aria-label="Semaine précédente">‹</button>
+      ${renderWeekLabel()}
+      <button class="week-arrow" type="button" data-week-shift="1" aria-label="Semaine suivante">›</button>
+    </div>
+    <small class="week-range">${escapeHtml(getWeekRangeLabel())}</small>
+    <div class="week-tools">
+      <div class="segmented" role="group" aria-label="Affichage">
+        <button type="button" data-calendar-mode="agenda" aria-pressed="${agenda}">Liste</button>
+        <button type="button" data-calendar-mode="grid" aria-pressed="${!agenda}">Grille</button>
+      </div>
+      <button class="week-edit-button" type="button" data-open-programming>Modifier la semaine</button>
+    </div>
   `;
-  renderCalendarNowNext(days);
-  calendar.innerHTML = days.map((day) => renderDayCard(day)).join("");
-  scrollCalendarToFocusedDay(calendar);
+  document.getElementById("calendarNowNext").innerHTML = "";
+  calendarView.classList.toggle("agenda-mode", agenda);
+  calendar.innerHTML = agenda
+    ? days.map((day) => renderAgendaDay(day)).join("")
+    : days.map((day) => renderDayCard(day)).join("");
+  if (!agenda) scrollCalendarToFocusedDay(calendar);
+
+  document.querySelectorAll("[data-calendar-mode]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.calendarMode = button.dataset.calendarMode === "grid" ? "grid" : "agenda";
+      saveUiPrefs({ calendarMode: state.calendarMode });
+      if (state.calendarMode === "grid") state.calendarShouldScrollToToday = true;
+      renderCalendar();
+    });
+  });
+  document.querySelector("[data-open-programming]")?.addEventListener("click", () => {
+    state.view = "programming";
+    render();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  });
 
   document.querySelectorAll("[data-week-shift]").forEach((button) => {
     button.addEventListener("click", () => shiftWeek(Number(button.dataset.weekShift)));
+  });
+
+  calendar.querySelectorAll("[data-agenda-session]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const sessionId = button.dataset.agendaSession;
+      state.selectedSessionId = state.selectedSessionId === sessionId ? null : sessionId;
+      if (button.dataset.agendaDomain) state.selectedDomainId = button.dataset.agendaDomain;
+      saveSettings();
+      renderCalendar();
+    });
   });
 
   calendar.querySelectorAll(".course-block").forEach((button) => {
@@ -1736,10 +2001,68 @@ function renderCalendar() {
     });
   });
 
-  attachCalendarLongPressHandlers(calendar, days);
-  attachCalendarResizeHandlers(calendar, days);
+  if (!agenda) {
+    attachCalendarLongPressHandlers(calendar, days);
+    attachCalendarResizeHandlers(calendar, days);
+  }
 
   renderSelectedCourse(days);
+
+  if (agenda && detail) {
+    const slot = calendar.querySelector(`[data-agenda-detail="${CSS.escape(state.selectedSessionId || "")}"]`);
+    if (slot) slot.append(detail);
+    else detail.innerHTML = "";
+  }
+  if (state.revealSelectedSession && state.view === "calendar") {
+    state.revealSelectedSession = false;
+    requestAnimationFrame(() => {
+      (agenda ? calendar.querySelector(".agenda-session.selected") : calendar.querySelector(".course-block.selected"))
+        ?.scrollIntoView({ behavior: "auto", block: "center", inline: "center" });
+    });
+  }
+}
+
+function renderAgendaDay(day) {
+  const isToday = isSameDay(day.date, new Date());
+  const accent = day.domain?.accent || "neutral";
+  const now = new Date();
+  return `
+    <section class="agenda-day accent-${accent}${isToday ? " agenda-today" : ""}${day.enabled ? "" : " agenda-off"}">
+      <header class="agenda-day-head">
+        <strong>${escapeHtml(day.longLabel)} <span>${escapeHtml(day.dateLabel)}</span></strong>
+        ${isToday ? `<em class="today-badge">Aujourd'hui</em>` : ""}
+        <small>${day.domain ? escapeHtml(day.domain.shortTitle || day.domain.title) : "Repos"}</small>
+      </header>
+      ${day.sessions.length
+        ? `<ul class="agenda-sessions">${day.sessions.map((session) => renderAgendaSession(day, session, now)).join("")}</ul>`
+        : `<p class="agenda-empty">Aucune séance</p>`}
+    </section>
+  `;
+}
+
+function renderAgendaSession(day, session, now) {
+  const selected = session.id === state.selectedSessionId;
+  const range = sessionDateRange(day, session);
+  const past = range.endsAt <= now;
+  const isSport = session.type === "sport";
+  const domain = session.domain || day.domain;
+  const accent = isSport ? (activityTypeForSlot(session) === "bike" ? "bike" : "sport") : domain?.accent || "neutral";
+  const title = isSport ? (session.label || activityLabelForSlot(session)) : (session.topic?.title || "Programme terminé");
+  const meta = isSport ? activityLabelForSlot(session) : domain?.shortTitle || "";
+  const status = !isSport && session.topic ? getStatus(session.topic.id) : null;
+  return `
+    <li>
+      <button class="agenda-session accent-${accent}${selected ? " selected" : ""}${past ? " agenda-past" : ""}" type="button" data-agenda-session="${escapeHtml(session.id)}" data-agenda-domain="${escapeHtml(isSport ? "" : domain?.id || "")}" aria-expanded="${selected}">
+        <time>${escapeHtml(session.start)}<span>${escapeHtml(session.end)}</span></time>
+        <span class="agenda-session-main">
+          <strong>${escapeHtml(title)}</strong>
+          <small>${escapeHtml(meta)}</small>
+        </span>
+        ${status ? `<em class="status-pill status-pill-${status}">${escapeHtml(statusLabels[status])}</em>` : ""}
+      </button>
+      ${selected ? `<div class="agenda-detail" data-agenda-detail="${escapeHtml(session.id)}"></div>` : ""}
+    </li>
+  `;
 }
 
 function attachCalendarLongPressHandlers(calendar, days) {
@@ -1919,7 +2242,7 @@ function focusCurrentCalendarDay(days) {
   state.calendarShouldScrollToToday = true;
   const today = days.find((day) => isSameDay(day.date, new Date()));
   const todaySession = today?.sessions[0];
-  if (todaySession) {
+  if (todaySession && state.calendarMode === "grid") {
     state.selectedSessionId = todaySession.id;
     saveSettings();
   }
@@ -1929,11 +2252,9 @@ function scrollCalendarToFocusedDay(calendar) {
   if (!state.calendarShouldScrollToToday || !isSameDay(getViewedWeekStart(), getPlanningWeekStart())) return;
   state.calendarShouldScrollToToday = false;
   requestAnimationFrame(() => {
-    calendar.querySelector(".today-day")?.scrollIntoView({
-      behavior: "auto",
-      block: "nearest",
-      inline: "start",
-    });
+    const todayCard = calendar.querySelector(".today-day");
+    // Horizontal only: never move the page vertically under the user's finger.
+    if (todayCard) calendar.scrollTo({ left: Math.max(0, todayCard.offsetLeft - calendar.offsetLeft - 12), behavior: "auto" });
   });
 }
 
@@ -2074,7 +2395,7 @@ function renderSelectedCourse(days) {
           <span>Planning</span>
           <strong>Aucune séance sélectionnée</strong>
         </div>
-        <p class="calendar-empty-note">Ajoute un cours dans Programme pour le faire apparaitre ici.</p>
+        <p class="calendar-empty-note">Ajoute un cours avec « Modifier la semaine » pour le faire apparaître ici.</p>
       </section>
     `;
     attachDomainSelectorHandlers(detail);
@@ -2129,7 +2450,7 @@ function renderSelectedCourse(days) {
         </div>
         <div class="calendar-topic-strip">
           <span>Chapitre actuel</span>
-          <strong>Termine</strong>
+          <strong>Terminé</strong>
         </div>
         ${activityBtnHtml}
         ${renderCalendarSessionEditor(selectedDay, selectedSession)}
@@ -2152,7 +2473,7 @@ function renderSelectedCourse(days) {
         <strong>${escapeHtml(topic.title)}</strong>
       </div>
       <div class="calendar-status-strip">
-        <span>Etat</span>
+        <span>État</span>
         ${renderStatusActions(topic)}
       </div>
       ${activityBtnHtml}
@@ -2257,8 +2578,12 @@ function renderProgress() {
     ${renderDashboard()}
     ${renderDomainSelector("progress")}
     ${selectedDomain ? renderDomainProgress(selectedDomain) : ""}
-    ${renderBackupPanel()}
   `;
+  const settings = document.getElementById("settingsContent");
+  if (settings) {
+    settings.innerHTML = renderBackupPanel();
+    attachBackupHandlers(settings);
+  }
   attachStatusHandlers(container);
   attachMasteryHandlers(container);
   attachReviewHandlers(container);
@@ -2266,7 +2591,22 @@ function renderProgress() {
   attachDomainSelectorHandlers(container);
   attachProgramSelectorHandlers(container);
   attachBlockSelectorHandlers(container);
-  attachBackupHandlers(container);
+  attachChapterToggleHandlers(container);
+}
+
+function attachChapterToggleHandlers(root) {
+  root.querySelectorAll("details.chapter-row").forEach((row) => {
+    row.addEventListener("toggle", () => {
+      if (row.open) {
+        state.openChapterId = row.dataset.chapterId;
+        root.querySelectorAll("details.chapter-row[open]").forEach((other) => {
+          if (other !== row) other.open = false;
+        });
+      } else if (state.openChapterId === row.dataset.chapterId) {
+        state.openChapterId = null;
+      }
+    });
+  });
 }
 
 function renderBackupPanel() {
@@ -2296,7 +2636,7 @@ function renderBackupPanel() {
                 <button class="backup-restore" type="button" data-backup-restore="${index}">Restaurer</button>
               </article>
             `).join("")
-          : `<p class="backup-empty">Les sauvegardes automatiques apparaitront ici apres tes prochaines modifications.</p>`}
+          : `<p class="backup-empty">Les sauvegardes automatiques apparaîtront ici après tes prochaines modifications.</p>`}
       </div>
     </section>
   `;
@@ -3045,11 +3385,11 @@ function renderProgramming() {
           .join("")}
       </div>
       <div class="template-apply-panel">
-        <button class="template-save-current" type="button" data-save-week-template>Enregistrer comme modele</button>
+        <button class="template-save-current" type="button" data-save-week-template>Enregistrer comme modèle</button>
         <label class="template-select-field">
-          <span>Appliquer un modele</span>
+          <span>Appliquer un modèle</span>
           <select data-apply-template-select ${state.customTemplates.length ? "" : "disabled"}>
-            <option value="">Choisir un modele</option>
+            <option value="">Choisir un modèle</option>
             ${templateOptions}
           </select>
         </label>
@@ -3060,7 +3400,7 @@ function renderProgramming() {
     <details class="programming-card programming-collapse-card" data-programming-subjects ${state.programmingSubjectsOpen ? "open" : ""}>
       <summary class="programming-section-head programming-collapse-summary">
         <div>
-          <h3>Matieres</h3>
+          <h3>Matières</h3>
           <small>${activeDayCount}/7 jours actifs · ${courseSlotCount} cours</small>
         </div>
         <span>${escapeHtml(week.label)}</span>
@@ -3092,12 +3432,12 @@ function renderProgramming() {
                     <small>${escapeHtml(summary)}</small>
                   </div>
                   <label class="day-subject-field">
-                    <span>Matiere</span>
+                    <span>Matière</span>
                   <select data-planning-day-domain="${day.id}" ${day.enabled === false || dayAssignmentLocked ? "disabled" : ""}>
                     ${domainOptions.replace(`value="${day.domainId}"`, `value="${day.domainId}" selected`)}
                   </select>
                   </label>
-                  ${dayAssignmentLocked ? '<p class="day-disabled-note">Jour deja commence : attribution verrouillee.</p>' : enabled ? "" : '<p class="day-disabled-note">Reactive ce jour pour retrouver la matiere et les horaires.</p>'}
+                  ${dayAssignmentLocked ? '<p class="day-disabled-note">Jour déjà commencé : attribution verrouillée.</p>' : enabled ? "" : '<p class="day-disabled-note">Reactive ce jour pour retrouver la matiere et les horaires.</p>'}
                 </div>
               </article>
             `;
@@ -3148,7 +3488,7 @@ function renderProgramming() {
                 <div class="slot-editor-body">
                   <div class="slot-times-row">
                     <label class="slot-field">
-                      <span>Debut</span>
+                      <span>Début</span>
                       <input type="time" value="${escapeHtml(slot.start)}" aria-label="Debut" data-slot-start="${slot.id}" data-slot-week="${weekKey}" data-slot-day="${scheduleDay.id}" data-slot-domain="${scheduleDomain.id}" ${slotLocked ? "disabled" : ""}>
                     </label>
                     <label class="slot-field">
@@ -3215,7 +3555,7 @@ function renderProgramming() {
                     <div class="slot-editor-body">
                       <div class="slot-times-row">
                         <label class="slot-field">
-                          <span>Debut</span>
+                          <span>Début</span>
                           <input type="time" value="${escapeHtml(slot.start)}" aria-label="Début ${escapeHtml(activityLabel.toLowerCase())}" data-sport-start="${slot.id}" data-sport-week="${weekKey}" data-sport-day="${scheduleDay.id}" ${slotLocked ? "disabled" : ""}>
                         </label>
                         <label class="slot-field">
@@ -3254,7 +3594,7 @@ function renderProgramming() {
         }).join("")}
       </div>
       <div class="programming-actions">
-        <button class="programming-action-button secondary-action" type="button" data-reset-planning>Defaut</button>
+        <button class="programming-action-button secondary-action" type="button" data-reset-planning>Défaut</button>
       </div>
     </section>
   `;
@@ -3384,18 +3724,18 @@ function renderTemplates() {
     <section class="templates-card">
       <div class="templates-head">
         <div>
-          <span>Bibliotheque</span>
-          <h2>${templates.length} modele${templates.length > 1 ? "s" : ""}</h2>
+          <span>Mes modèles</span>
+          <h2>${templates.length} modèle${templates.length > 1 ? "s" : ""}</h2>
         </div>
-        <button class="template-save-current" type="button" data-save-week-template>Depuis Programme</button>
+        <button class="template-save-current" type="button" data-save-week-template>Enregistrer cette semaine</button>
       </div>
       ${templates.length
         ? `<div class="template-list">
             ${templates.map((template) => renderTemplateCard(template)).join("")}
           </div>`
         : `<div class="templates-empty">
-            <strong>Aucun modele pour l'instant.</strong>
-            <span>Va dans Programme, règle ta semaine, puis enregistre-la comme modele.</span>
+            <strong>Aucun modèle pour l'instant.</strong>
+            <span>Règle ta semaine ci-dessus, puis enregistre-la comme modèle.</span>
           </div>`}
     </section>
   `;
@@ -3413,7 +3753,7 @@ function renderTemplateCard(template) {
     <article class="template-card">
       <div class="template-card-head">
         <div>
-          <span>Modele</span>
+          <span>Modèle</span>
           <strong>${escapeHtml(template.name)}</strong>
           <small>${escapeHtml(templateSummary(template))}</small>
         </div>
@@ -3521,7 +3861,7 @@ function toggleActivity(session, day) {
     });
   }
   saveProgress();
-  renderCalendar();
+  render();
 }
 
 function weekActivityStats() {
@@ -3943,19 +4283,19 @@ function renderDashboard() {
     <section class="stats-card dashboard-card">
       ${renderDashboardSummary(thisWeek, stats, completed)}
       ${renderPrioritySection(todoItems)}
-      ${renderTrendSection()}
-      ${renderHeatmap(heatmap)}
       ${renderReviewQueue(reviewList)}
-      ${renderDashboardDetails({ stats, pace, forecast, selectedDomain, completed })}
+      ${renderDashboardDetails({ stats, pace, forecast, selectedDomain, completed, heatmap })}
     </section>
   `;
 }
 
-function renderDashboardDetails({ stats, pace, forecast, selectedDomain, completed }) {
+function renderDashboardDetails({ stats, pace, forecast, selectedDomain, completed, heatmap }) {
   return `
-    <details class="db-details">
-      <summary>Voir les details</summary>
+    <details class="db-details"${state.selectedHeatmapDate ? " open" : ""}>
+      <summary>Statistiques détaillées</summary>
       <div class="db-details-body">
+        ${renderTrendSection()}
+        ${renderHeatmap(heatmap || heatmapData())}
         ${renderDomainComparison(stats)}
         ${renderRecentDomainEffort()}
         ${renderPaceAndForecast(pace, forecast, selectedDomain)}
@@ -3995,7 +4335,7 @@ function renderRecentDomainEffort() {
                 })
                 .join("")}
             </div>`
-          : '<p class="db-effort-domain-empty">Aucune activite recente.</p>'
+          : '<p class="db-effort-domain-empty">Aucune activité récente.</p>'
       }
     </div>
   `;
@@ -4062,7 +4402,7 @@ function renderTrendSection() {
                 valueLabel: `${trend.current.activeDays}/30`,
               })}
             </div>`
-          : '<p class="db-empty-note">Aucune activite enregistree sur cette periode.</p>'
+          : '<p class="db-empty-note">Aucune activité enregistrée sur cette période.</p>'
       }
     </div>
   `;
@@ -4104,17 +4444,17 @@ function renderDashboardSummary(thisWeek, stats, completed) {
       <div class="db-summary-block">
         <span>Semaine</span>
         <strong>${thisWeek.length} chap.</strong>
-        <small>${weekAct.count} seance${weekAct.count !== 1 ? "s" : ""} - ${weekActLabel}</small>
+        <small>${weekAct.count} séance${weekAct.count !== 1 ? "s" : ""} · ${weekActLabel}</small>
       </div>
       <div class="db-summary-block">
         <span>Chapitres finis</span>
         <strong>${stats.totalDone} chap.</strong>
-        <small>${stats.totalHours}h validees</small>
+        <small>${stats.totalHours}h validées</small>
       </div>
       <div class="db-summary-block db-summary-last">
-        <span>Temps travaille</span>
+        <span>Temps travaillé</span>
         <strong>${totalActLabel}</strong>
-        <small>${state.activity.length} seance${state.activity.length !== 1 ? "s" : ""}</small>
+        <small>${state.activity.length} séance${state.activity.length !== 1 ? "s" : ""}</small>
       </div>
     </div>
   `;
@@ -4204,11 +4544,11 @@ function renderHeatmap(days) {
   if (!selectedDay) state.selectedHeatmapDate = null;
   return `
     <div class="db-section">
-      <span class="db-section-label">Regularite</span>
+      <span class="db-section-label">Régularité</span>
       <div class="db-regularity-stats">
         <div><span>Jours actifs</span><strong>${stats.activeDays}/21</strong></div>
         <div><span>Serie</span><strong>${stats.currentStreak} j</strong></div>
-        <div><span>Derniere</span><strong>${escapeHtml(lastLabel)}</strong></div>
+        <div><span>Dernière</span><strong>${escapeHtml(lastLabel)}</strong></div>
       </div>
       <div class="db-heatmap" aria-label="Heatmap des 21 derniers jours">
         ${days
@@ -4606,7 +4946,7 @@ function renderDomainProgress(domain) {
           <h2>${escapeHtml(domain.title)}</h2>
           <span>100%</span>
         </div>
-        <p>Tout le programme visible est termine.</p>
+        <p>Tout le programme visible est terminé.</p>
       </section>
     `;
   }
@@ -4618,7 +4958,7 @@ function renderDomainProgress(domain) {
           <h2>${escapeHtml(domain.title)}</h2>
           <span>100%</span>
         </div>
-        <p>Tout le programme visible est termine. Tu peux quand meme revenir sur un bloc.</p>
+        <p>Tout le programme visible est terminé. Tu peux quand même revenir sur un bloc.</p>
         ${renderProgramSelector(domain)}
         ${renderBlockSelector(domain, visibleBlocks, selectedEntry)}
         ${selectedEntry ? renderBlockProgress(selectedEntry) : ""}
@@ -4647,7 +4987,7 @@ function renderDomainProgress(domain) {
 }
 
 function renderBlockProgress(entry) {
-  const marker = entry.position === "current" ? "Bloc courant" : entry.position === "before" ? "Bloc precedent" : "Bloc suivant";
+  const marker = entry.position === "current" ? "Bloc courant" : entry.position === "before" ? "Bloc précédent" : "Bloc suivant";
   const topics = orderedTopicsForProgress(entry.topics);
   const topicGroups = topicGroupsForBlock(entry, topics);
   return `
@@ -4698,7 +5038,7 @@ function renderMasteryButtons(topic) {
   return `
     <details class="mastery-row" data-mastery-topic="${topic.id}">
       <summary>
-        <span class="mastery-row-label">Maitrise</span>
+        <span class="mastery-row-label">Maîtrise</span>
         <span class="mastery-row-current">${escapeHtml(MASTERY_LABELS[current])}</span>
       </summary>
       <div class="mastery-buttons">
@@ -4712,15 +5052,20 @@ function renderMasteryButtons(topic) {
 
 function renderChapterProgress(topic) {
   const status = getStatus(topic.id);
+  const mastery = getMastery(topic.id);
+  const open = state.openChapterId === topic.id ? " open" : "";
   return `
-    <article class="chapter-row status-${status}">
-      <div class="chapter-row-head">
+    <details class="chapter-row status-${status}" data-chapter-id="${escapeHtml(topic.id)}"${open}>
+      <summary class="chapter-row-head">
         <strong>${escapeHtml(topic.title)}</strong>
+        ${mastery ? `<small class="chapter-mastery">${escapeHtml(MASTERY_LABELS[mastery])}</small>` : ""}
         <span class="status-pill status-pill-${status}">${escapeHtml(statusLabels[status])}</span>
+      </summary>
+      <div class="chapter-row-body">
+        ${renderStatusActions(topic)}
+        ${renderMasteryButtons(topic)}
       </div>
-      ${renderStatusActions(topic)}
-      ${renderMasteryButtons(topic)}
-    </article>
+    </details>
   `;
 }
 
@@ -4780,7 +5125,7 @@ function escapeHtml(value) {
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=20261201-1").catch(() => {});
+    navigator.serviceWorker.register("sw.js?v=20261202-1").catch(() => {});
   });
 }
 

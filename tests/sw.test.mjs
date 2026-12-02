@@ -30,10 +30,10 @@ function fetchEvent(url, method = "GET") {
   return event;
 }
 
-test("cache is v45 and lists the sync modules", () => {
+test("cache is v46 and lists the sync modules", () => {
   const { context } = loadWorker();
-  assert.equal(context.CACHE_NAME, "math-study-planner-v45");
-  for (const asset of ["./sync.js?v=20261201-1", "./sync-core.js", "./firebase-config.js"]) {
+  assert.equal(context.CACHE_NAME, "math-study-planner-v46");
+  for (const asset of ["./sync.js?v=20261202-1", "./sync-core.js", "./firebase-config.js"]) {
     assert.ok(context.ASSETS.includes(asset), asset);
   }
 });

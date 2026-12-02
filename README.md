@@ -8,6 +8,16 @@ Prototype local de calendrier mobile pour trois domaines independants :
 - Proba : programme probabilites/statistiques
 - Informatique : programme informatique
 
+## PWA iPhone : navigation simplifiée (décembre 2026)
+
+La PWA tient en trois onglets :
+
+- `Aujourd'hui` (accueil) : la séance en cours ou la prochaine, avec « Commencer le chapitre », « Chapitre terminé » et la validation des séances terminées ; le programme du jour ; les objectifs de la semaine.
+- `Semaine` : agenda vertical par jour (affichage `Liste`) ou grille horaire d'origine (affichage `Grille`). Toucher une séance ouvre son panneau (statut, séance travaillée, horaires). « Modifier la semaine » ouvre l'éditeur Programme, qui contient aussi la bibliothèque de modèles.
+- `Progrès` : chiffres clés, chapitres à faire, une ligne par chapitre (toucher pour changer le statut et la maîtrise), statistiques détaillées repliées, puis « Réglages et sauvegardes ».
+
+Le choix Liste/Grille est une préférence d'interface locale (`math-study-planner-state-v3:ui`), jamais synchronisée ni incluse dans les sauvegardes.
+
 L'app suit automatiquement un cycle Semaine A / Semaine B selon le vrai calendrier et place les cours directement dans le calendrier hebdomadaire. Les jours de la semaine se consultent dans un calendrier horizontal, et la semaine peut etre changee avec les fleches ou par swipe hors de la zone des jours.
 
 Dans `Programmation > Horaires`, chaque jour garde ses horaires de cours pour la matiere attribuee, puis une zone `Sport du jour` permet d'ajouter des horaires de sport independants de la matiere et de la progression des chapitres.
