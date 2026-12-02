@@ -43,7 +43,8 @@ const state = {
   view: "today",
   calendarMode: loadUiPrefs().calendarMode === "grid" ? "grid" : "agenda",
   openChapterId: null,
-  selectedSessionId: loadSettings().selectedSessionId || null,
+  // The agenda opens with every day folded; only the grid restores the last selected session.
+  selectedSessionId: loadUiPrefs().calendarMode === "grid" ? loadSettings().selectedSessionId || null : null,
   selectedDomainId: loadSettings().selectedDomainId || "maths",
   selectedBlockByDomain: loadSettings().selectedBlockByDomain || {},
   selectedProgramByDomain: loadSettings().selectedProgramByDomain || {},
