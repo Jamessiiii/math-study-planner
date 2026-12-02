@@ -2023,16 +2023,49 @@ function renderCalendar() {
   }
 }
 
+function dayHeaderSummary(day) {
+  const courseDomains = [];
+  const seenIds = new Set();
+  for (const session of day.sessions || []) {
+    if (session.type === "sport") continue;
+    const domain = session.domain || day.domain;
+    if (domain && !seenIds.has(domain.id)) {
+      seenIds.add(domain.id);
+      courseDomains.push(domain);
+    }
+  }
+  if (courseDomains.length === 1) {
+    return {
+      accent: courseDomains[0].accent || "neutral",
+      shortLabel: courseDomains[0].shortTitle || courseDomains[0].title,
+      titleLabel: courseDomains[0].title,
+    };
+  }
+  if (courseDomains.length > 1) {
+    const joined = courseDomains.map((d) => d.shortTitle || d.title).join(" · ");
+    return {
+      accent: courseDomains[0].accent || "neutral",
+      shortLabel: joined,
+      titleLabel: joined,
+    };
+  }
+  return {
+    accent: day.domain?.accent || "neutral",
+    shortLabel: day.domain ? (day.domain.shortTitle || day.domain.title) : "Repos",
+    titleLabel: day.domain ? day.domain.title : null,
+  };
+}
+
 function renderAgendaDay(day) {
   const isToday = isSameDay(day.date, new Date());
-  const accent = day.domain?.accent || "neutral";
+  const summary = dayHeaderSummary(day);
   const now = new Date();
   return `
-    <section class="agenda-day accent-${accent}${isToday ? " agenda-today" : ""}${day.enabled ? "" : " agenda-off"}">
+    <section class="agenda-day accent-${summary.accent}${isToday ? " agenda-today" : ""}${day.enabled ? "" : " agenda-off"}">
       <header class="agenda-day-head">
         <strong>${escapeHtml(day.longLabel)} <span>${escapeHtml(day.dateLabel)}</span></strong>
         ${isToday ? `<em class="today-badge">Aujourd'hui</em>` : ""}
-        <small>${day.domain ? escapeHtml(day.domain.shortTitle || day.domain.title) : "Repos"}</small>
+        <small>${escapeHtml(summary.shortLabel)}</small>
       </header>
       ${day.sessions.length
         ? `<ul class="agenda-sessions">${day.sessions.map((session) => renderAgendaSession(day, session, now)).join("")}</ul>`
@@ -2304,8 +2337,9 @@ function renderDayCard(day) {
   const todayBadge = todayClass ? `<span class="today-badge">Aujourd'hui</span>` : "";
   const bounds = timelineBounds();
   const hours = timelineHours();
-  const dayAccent = day.domain?.accent || "neutral";
-  const meta = day.domain ? `${day.dateLabel} · ${day.domain.title}` : day.dateLabel;
+  const summary = dayHeaderSummary(day);
+  const dayAccent = summary.accent;
+  const meta = summary.titleLabel ? `${day.dateLabel} · ${summary.titleLabel}` : day.dateLabel;
   return `
     <section class="day-card accent-${dayAccent}${day.enabled ? "" : " day-card-disabled"}${todayClass}" data-calendar-day="${day.id}">
       <div class="day-card-header">
