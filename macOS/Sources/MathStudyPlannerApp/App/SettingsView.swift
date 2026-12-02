@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
     @EnvironmentObject private var notifications: CourseNotificationManager
+    @EnvironmentObject private var sync: SyncEngine
 
     var body: some View {
         Form {
@@ -19,11 +20,19 @@ struct SettingsView: View {
                     .comfortableHitTarget()
             }
             Section("Synchronisation") {
-                LabeledContent("Stockage actuel", value: "Local sur ce Mac")
+                LabeledContent("Compte", value: sync.account ?? "Non connecté")
                     .comfortableHitTarget()
-                LabeledContent("iCloud / CloudKit", value: "Préparé, non activé")
+                LabeledContent("État", value: sync.status.label)
                     .comfortableHitTarget()
-                Text("La source mobile reste intacte. L’activation d’iCloud attend la validation de l’import et la configuration du conteneur Apple.")
+                if sync.isSignedIn {
+                    HStack {
+                        Button("Synchroniser maintenant") { Task { await sync.syncNow() } }
+                        Button("Se déconnecter", role: .destructive) { sync.signOut() }
+                    }
+                } else {
+                    Button("Se connecter avec Google") { Task { await sync.signInWithGoogle() } }
+                }
+                Text("Même compte que l’app iPhone : planning A/B, semaines à venir, chapitres et séances travaillées se synchronisent. Le chronomètre et les notes restent sur ce Mac. Une copie de sauvegarde est faite avant la première synchronisation ; sans connexion, rien ne change.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 4)

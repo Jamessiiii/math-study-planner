@@ -38,6 +38,13 @@ cp "$macos_dir/Sources/MathStudyPlannerApp/Resources/programme-catalog.json" \
   "$contents_dir/Resources/MathStudyPlanner_MathStudyPlannerApp.bundle/programme-catalog.json"
 cp "$macos_dir/Sources/MathStudyPlannerApp/Resources/programme-catalog.json" \
   "$contents_dir/Resources/programme-catalog.json"
+# Google desktop OAuth client for the cloud sync (kept out of git, see docs/MAC-SYNC.md).
+oauth_client="$macos_dir/../.codex-workspace/mac-oauth-client.json"
+if [ -f "$oauth_client" ]; then
+  cp "$oauth_client" "$contents_dir/Resources/oauth-client.json"
+else
+  echo "Avertissement : $oauth_client absent, la connexion Google sera indisponible." >&2
+fi
 
 plutil -create xml1 "$contents_dir/Info.plist"
 plutil -insert CFBundleDisplayName -string "Math Study Planner" "$contents_dir/Info.plist"
@@ -46,8 +53,8 @@ plutil -insert CFBundleIdentifier -string "com.janslou.mathstudyplanner.macos" "
 plutil -insert CFBundleIconFile -string "AppIcon.png" "$contents_dir/Info.plist"
 plutil -insert CFBundleName -string "Math Study Planner" "$contents_dir/Info.plist"
 plutil -insert CFBundlePackageType -string "APPL" "$contents_dir/Info.plist"
-plutil -insert CFBundleShortVersionString -string "0.11.3" "$contents_dir/Info.plist"
-plutil -insert CFBundleVersion -string "18" "$contents_dir/Info.plist"
+plutil -insert CFBundleShortVersionString -string "0.12.0" "$contents_dir/Info.plist"
+plutil -insert CFBundleVersion -string "19" "$contents_dir/Info.plist"
 plutil -insert LSMinimumSystemVersion -string "14.0" "$contents_dir/Info.plist"
 plutil -insert NSHighResolutionCapable -bool true "$contents_dir/Info.plist"
 plutil -insert NSPrincipalClass -string "NSApplication" "$contents_dir/Info.plist"

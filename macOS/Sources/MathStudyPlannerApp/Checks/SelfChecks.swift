@@ -75,6 +75,11 @@ enum SelfChecks {
         let integrity = checkIntegrity()
         let upcoming = checkUpcomingCourseAndReminders()
         let sessionMode = checkSessionMode()
+        let syncDirectory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MathStudyPlannerSyncChecks-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: syncDirectory, withIntermediateDirectories: true)
+        let sync = SyncSelfChecks.run(directory: syncDirectory)
+        try? FileManager.default.removeItem(at: syncDirectory)
 
         let checks = [
             ("ancre 2026-06-15 = semaine A", anchorIsA),
@@ -109,7 +114,7 @@ enum SelfChecks {
             ("échec disque pendant la propagation = restauration complète", integrity.autoPropagationRollback)
             ,("créneau passé consultable mais édition et suppression verrouillées", integrity.pastCalendarLock)
             ,("séance en cours : seule l’heure de fin reste ajustable", integrity.ongoingEndOnly)
-        ]
+        ] + sync.all
 
         checks.forEach { label, success in
             print("\(success ? "OK" : "ECHEC") — \(label)")

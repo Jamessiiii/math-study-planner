@@ -6,6 +6,7 @@ struct MathStudyPlannerApp: App {
     @StateObject private var store: AppStore
     @StateObject private var commandRouter: AppCommandRouter
     @StateObject private var notificationManager: CourseNotificationManager
+    @StateObject private var syncEngine: SyncEngine
 
     init() {
         let arguments = ProcessInfo.processInfo.arguments
@@ -25,6 +26,11 @@ struct MathStudyPlannerApp: App {
             from: Date(),
             weeksAhead: UpcomingCourseService.defaultWeeksAhead
         )
+        if arguments.contains("--sync-once") {
+            Darwin.exit(SyncCommandLine.runOnce(store: appStore, isolatedDataFile: testFileURL) ? EXIT_SUCCESS : EXIT_FAILURE)
+        }
+        let engine = SyncEngine(store: appStore, useKeychain: testFileURL == nil)
+        _syncEngine = StateObject(wrappedValue: engine)
         let router = AppCommandRouter()
         _store = StateObject(wrappedValue: appStore)
         _commandRouter = StateObject(wrappedValue: router)
@@ -38,6 +44,8 @@ struct MathStudyPlannerApp: App {
                 .environmentObject(store)
                 .environmentObject(commandRouter)
                 .environmentObject(notificationManager)
+                .environmentObject(syncEngine)
+                .task { syncEngine.start() }
         }
         .defaultSize(width: 1180, height: 780)
         .commands {
@@ -46,9 +54,10 @@ struct MathStudyPlannerApp: App {
 
         Settings {
             SettingsView()
-                .frame(width: 520, height: 560)
+                .frame(width: 520, height: 640)
                 .environmentObject(store)
                 .environmentObject(notificationManager)
+                .environmentObject(syncEngine)
         }
 
         MenuBarExtra {

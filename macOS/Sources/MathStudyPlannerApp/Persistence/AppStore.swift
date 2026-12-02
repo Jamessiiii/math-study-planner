@@ -418,6 +418,35 @@ final class AppStore: ObservableObject {
         operationError = nil
     }
 
+    // MARK: Cloud sync (docs/MAC-SYNC.md)
+
+    var dataFileURL: URL { fileURL }
+
+    func syncState() -> SyncableState {
+        SyncableState(
+            chapters: chapters,
+            sessions: sessions,
+            weekPlans: weekPlans,
+            activities: activities,
+            activeSessionID: activeStudySession?.sessionID,
+            materializedWeekKeys: materializedWeeks
+        )
+    }
+
+    /// Applies a state produced by the sync planner in one persisted transaction
+    /// (rolled back if the save fails, like every other mutation).
+    @discardableResult
+    func applySyncState(_ state: SyncableState) -> Bool {
+        guard state != syncState() else { return true }
+        return performMutation {
+            chapters = state.chapters
+            sessions = state.sessions.sorted { $0.startAt < $1.startAt }
+            weekPlans = state.weekPlans
+            activities = state.activities
+            materializedWeeks.formUnion(state.materializedWeekKeys)
+        }
+    }
+
     @discardableResult
     func save() -> Bool {
         persist(snapshot())
